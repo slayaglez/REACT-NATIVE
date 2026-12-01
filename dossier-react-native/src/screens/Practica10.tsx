@@ -12,7 +12,7 @@ export default function Practica10() {
 
   const formatear = (n: number) => (isFinite(n) ? String(parseFloat(n.toPrecision(12))) : 'Error');
 
-  const calcular = (a: number, b: number, op: string) => {
+  const calcular = (a: number, b: number, op: string): number => {
     switch (op) {
       case '+': return a + b;
       case '-': return a - b;

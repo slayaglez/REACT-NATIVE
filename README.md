@@ -156,6 +156,59 @@ Las imágenes usan `minWidth` en lugar de `width` y `resizeMode: 'contain'` para
 
 **Estado:** ✅ Completada
 
+## Práctica 9.1. Imagen aleatoria
+
+**Procedimiento:** la pantalla `src/screens/Practica9_1.tsx` define la colección `imagenes`, un array de cuatro objetos `{ nombre, source }` cuyas imágenes se cargan con `require` desde `assets/images/portavoces/`. El estado `indice` (`useState(0)`) indica cuál se muestra. El botón «Imagen aleatoria», que reutiliza `BotonControl`, lo cambia con:
+
+```tsx
+setIndice(Math.floor(Math.random() * imagenes.length));
+```
+
+Debajo de la imagen (250 × 250, `resizeMode: 'cover'`) aparecen su nombre y su posición en la colección, por ejemplo «Ada (4/4)». Ruta: `src/app/practica09_1.tsx`.
+
+**Captura:** _pendiente_ <!-- <img src="capturas/practica9_1.jpg" alt="Práctica 9.1" width="250"> -->
+
+**Problemas encontrados:**
+
+- La primera versión, hecha a partir de la práctica 9, tenía errores de sintaxis y usaba estados y funciones sin definir. Se ha simplificado para dejar solo lo que pide el enunciado.
+- Una de las imágenes se llamaba `images.jpeg` y el `require` buscaba `sanchez.jpeg`. Se ha renombrado el archivo.
+- El azar puede repetir la imagen actual; en ese caso parece que el botón no hace nada.
+
+**Estado:** ✅ Completada
+
+## Práctica 10. Calculadora
+
+**Procedimiento:** nuevo componente reutilizable `src/components/BCalc.tsx`, una tecla redondeada con `TouchableOpacity` que recibe `nombre`, `bg` (gris oscuro por defecto), `length` (ancho, 70 por defecto) y `onPress`. La pantalla `src/screens/Practica10.tsx` muestra el resultado y cinco filas de teclas con `flexDirection: 'row'`; la tecla `0` es más ancha con `length={150}`. El resultado usa `numberOfLines={1}` y `adjustsFontSizeToFit` para que los números largos quepan.
+
+La lógica utiliza cuatro estados:
+
+- `pantalla`: texto que se muestra.
+- `anterior`: primer operando, o `null` si no hay ninguno.
+- `operador`: operación pendiente, o `null`.
+- `nuevo`: indica si el siguiente dígito empieza un número nuevo.
+
+Las operaciones (`+`, `-`, `X`, `/`) se resuelven con un `switch`, sin `eval`, y se pueden encadenar. También funcionan `AC`, `+-`, `%` y el punto decimal, que no se puede repetir. Ruta: `src/app/practica10.tsx`.
+
+**Captura:** _pendiente_ <!-- <img src="capturas/practica10.jpg" alt="Práctica 10" width="250"> -->
+
+**Problemas encontrados:**
+
+- El texto es negro por defecto y no se veía sobre el fondo oscuro. Se ha fijado el fondo en negro y el texto en blanco.
+- Los decimales en JavaScript no son exactos (`0.1 + 0.2`). La función `formatear` redondea con `toPrecision(12)`.
+- Dividir entre 0 no lanza un error, devuelve `Infinity`. Se comprueba con `isFinite` y se muestra «Error».
+
+**Estado:** ✅ Completada
+
+## Prácticas 11 a 15
+
+| Práctica | Estado |
+| --- | --- |
+| 11. Hook personalizado para la calculadora | ⏳ Pendiente (solo plantilla) |
+| 12. Color aleatorio con confirmación | ⏳ Pendiente (solo plantilla) |
+| 13. Introducir el color | ⏳ Pendiente (solo plantilla) |
+| 14. Borde activado por Switch | ⏳ Pendiente (solo plantilla) |
+| 15. Completar el formulario | ⏳ Pendiente (solo plantilla) |
+
 ---
 
 ## Aviso sobre la redacción de este README
