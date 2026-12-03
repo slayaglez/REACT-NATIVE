@@ -199,12 +199,55 @@ Las operaciones (`+`, `-`, `X`, `/`) se resuelven con un `switch`, sin `eval`, y
 
 **Estado:** ✅ Completada
 
-## Prácticas 11 a 15
+## Práctica 11. Hook personalizado para la calculadora
+
+**Procedimiento:** se ha extraído de la calculadora de la práctica 10 toda la lógica que no es JSX a un hook personalizado, `src/hooks/useCalculadora.ts`. Un hook personalizado es una función cuyo nombre empieza por `use` y que llama a otros hooks (aquí `useState`). Así el componente solo describe la interfaz y el hook se encarga del funcionamiento.
+
+El hook contiene los cuatro estados (`pantalla`, `anterior`, `operador` y `nuevo`), las funciones auxiliares `formatear` y `calcular`, y las acciones de las teclas. Solo devuelve lo que la pantalla necesita:
+
+```ts
+return { pantalla, pulsarNumero, pulsarOperador, pulsarIgual, limpiar, cambiarSigno, porcentaje };
+```
+
+`anterior`, `operador`, `nuevo`, `calcular` y `formatear` quedan encapsulados dentro del hook. La pantalla `src/screens/Practica11.tsx` obtiene esos valores con desestructuración (`const { pantalla, ... } = useCalculadora();`) y reutiliza sin cambios el JSX y el componente `BCalc` de la práctica 10. La práctica 10 se conserva intacta. Ruta: `src/app/practica11.tsx`.
+
+**Captura:** _pendiente_ <!-- <img src="capturas/practica11.jpg" alt="Práctica 11" width="250"> -->
+
+**Problemas encontrados:**
+
+- Al copiar la pantalla de la práctica 10 se quedaron el `import { useState }`, que ya no se usaba, y el título antiguo. Se han corregido.
+
+**Estado:** ✅ Completada
+
+## Práctica 12. Color aleatorio con confirmación
+
+**Procedimiento:** la pantalla `src/screens/Practica12.tsx` guarda el color de fondo en un estado, `const [fondo, setFondo] = useState('white')`, y lo aplica al contenedor con un array de estilos: `[styles.contenedor, { backgroundColor: fondo }]`. Los colores posibles están en un array `colores` declarado fuera del componente, porque no cambian.
+
+Al pulsar el botón, la función `cambiarFondo` elige un color al azar con `randomColor()` y muestra un diálogo nativo con `Alert.alert()`:
+
+```tsx
+Alert.alert(`Cambiar el fondo a ${propuesto}?`, 'Si quieres solo', [
+  { text: 'Cancelar', style: 'cancel' },
+  { text: 'Aceptar', onPress: () => { setFondo(propuesto) } },
+]);
+```
+
+El estado solo se modifica en el `onPress` de «Aceptar». Si se cancela, no se ejecuta nada y el fondo se mantiene. `propuesto` es una constante local de la función y no un estado, porque solo se usa dentro del diálogo y no tiene que verse en pantalla hasta que se acepta. Ruta: `src/app/practica12.tsx`.
+
+**Captura:** _pendiente_ <!-- <img src="capturas/practica12.jpg" alt="Práctica 12" width="250"> -->
+
+**Problemas encontrados:**
+
+- Al principio `fondo` era una constante normal y `setFondo` una función vacía escrita a mano. Así el fondo no podía cambiar, porque React solo vuelve a pintar la pantalla cuando cambia un estado. Se ha sustituido por `useState`.
+- El color propuesto se calculaba al renderizar el componente. Al cancelar no hay nuevo renderizado, así que la siguiente vez se proponía el mismo color. Se ha movido el cálculo dentro de `cambiarFondo`.
+- `Alert.alert` con botones no funciona en la versión web, así que se prueba en el emulador de Android.
+
+**Estado:** ✅ Completada
+
+## Prácticas 13 a 15
 
 | Práctica | Estado |
 | --- | --- |
-| 11. Hook personalizado para la calculadora | ⏳ Pendiente (solo plantilla) |
-| 12. Color aleatorio con confirmación | ⏳ Pendiente (solo plantilla) |
 | 13. Introducir el color | ⏳ Pendiente (solo plantilla) |
 | 14. Borde activado por Switch | ⏳ Pendiente (solo plantilla) |
 | 15. Completar el formulario | ⏳ Pendiente (solo plantilla) |

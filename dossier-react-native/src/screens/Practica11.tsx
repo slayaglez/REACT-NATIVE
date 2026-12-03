@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import BCalc from '@/components/BCalc';
@@ -13,7 +12,7 @@ export default function Practica11() {
 
   return (
     <View style={styles.contenedor}>
-      <Text style={styles.titulo}>Práctica 10: Calculadora</Text>
+      <Text style={styles.titulo}>Práctica 11: Calculadora con hook</Text>
       <View style={styles.pantalla}>
         <Text style={styles.resultado} numberOfLines={1} adjustsFontSizeToFit>{pantalla}</Text>
       </View>
