@@ -335,6 +335,35 @@ Ruta: `src/app/practica19.tsx`.
 
 **Estado:** ✅ Completada
 
+## Práctica 20. Primer Stack
+
+**Procedimiento:** el ejercicio usa **Expo Router**, donde cada archivo de `src/app/` es una ruta. Las pantallas están en su propia carpeta para no tocar el índice general:
+
+```text
+src/app/
+├── _layout.tsx          ← Stack raíz; oculta su cabecera en stack/p20 para que no haya dos
+├── practica20.tsx       ← el índice enlaza aquí y redirige con <Redirect href="/stack/p20" />
+└── stack/p20/
+    ├── _layout.tsx      ← Stack propio: «Inicio» (index) y «Detalle» (detalle)
+    ├── index.tsx        → src/screens/p20/HomeScreen.tsx
+    └── detalle.tsx      → src/screens/p20/DetalleScreen.tsx
+```
+
+El `_layout.tsx` de la carpeta define el navegador que comparten sus pantallas: un `Stack`, es decir, una **pila**. Al navegar se apila una pantalla encima y al volver se quita. Los títulos de la cabecera se configuran con `<Stack.Screen name="..." options={{ title: '...' }} />`.
+
+- **`HomeScreen`** tiene el botón «Ir a detalle», que apila la segunda pantalla con `router.push('/stack/p20/detalle')`, y un botón «Volver» con `router.back()` que regresa al índice de prácticas.
+- **`DetalleScreen`** muestra un texto con un estilo de «portada de cómic» (texto dorado con `textShadow*`, fondo rojo y girado con `transform: [{ rotate: '-6deg' }]`) y un botón «Volver» con `router.back()`, que quita la pantalla de la pila.
+
+Además del botón, se puede volver con la flecha de la cabecera y con el botón «atrás» de Android. `src/app/index.tsx` sigue siendo el índice general.
+
+**Captura:** _pendiente_ <!-- <img src="capturas/practica20.jpg" alt="Práctica 20" width="250"> -->
+
+**Problemas encontrados:**
+
+- Si el `_layout.tsx` raíz y el de `stack/p20` muestran los dos su cabecera, aparecen dos barras de título. Se ha ocultado la del Stack raíz para esta ruta con `options={{ headerShown: false }}`.
+
+**Estado:** ✅ Completada
+
 ## Práctica 29. Localización del dispositivo
 
 **Procedimiento:** se ha instalado `expo-location` con `npx expo install expo-location` y se ha importado como módulo (`import * as Location from 'expo-location'`). La pantalla `src/screens/Practica29.tsx` tiene dos botones y un estado `mensaje` que se muestra en un `Text`:
@@ -409,7 +438,7 @@ AsyncStorage solo guarda texto, así que el array se convierte con `JSON.stringi
 | 15. Completar el formulario | ⏳ Pendiente (solo plantilla) |
 | 16. Lista de productos | ⏳ Pendiente (solo plantilla) |
 | 17. Tarjetas para calcular el IMC | ⏳ Pendiente (solo plantilla) |
-| 20 a 28 | ⏳ Pendientes |
+| 21 a 28 | ⏳ Pendientes |
 | 31 a 40 | ⏳ Pendientes |
 
 ---
