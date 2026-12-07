@@ -356,11 +356,43 @@ El `_layout.tsx` de la carpeta define el navegador que comparten sus pantallas: 
 
 Además del botón, se puede volver con la flecha de la cabecera y con el botón «atrás» de Android. `src/app/index.tsx` sigue siendo el índice general.
 
-**Captura:** _pendiente_ <!-- <img src="capturas/practica20.jpg" alt="Práctica 20" width="250"> -->
+**Captura:**
+
+<img src="capturas/practica20.jpg" alt="Práctica 20" width="250">
 
 **Problemas encontrados:**
 
 - Si el `_layout.tsx` raíz y el de `stack/p20` muestran los dos su cabecera, aparecen dos barras de título. Se ha ocultado la del Stack raíz para esta ruta con `options={{ headerShown: false }}`.
+
+**Estado:** ✅ Completada
+
+## Práctica 21. Stack con tres pantallas
+
+**Procedimiento:** misma organización que la práctica 20, en su propia carpeta `src/app/stack/p21/`: un `_layout.tsx` con un `Stack` de tres pantallas (títulos «Primera», «Segunda» y «Tercera») y las rutas `index.tsx`, `segunda.tsx` y `tercera.tsx`, que reexportan `PrimeraScreen`, `SegundaScreen` y `TerceraScreen` de `src/screens/p21/`. `src/app/practica21.tsx` redirige a `/stack/p21`, y el Stack raíz oculta su cabecera en esa ruta. La práctica 20 se conserva intacta.
+
+- **`PrimeraScreen`:** un botón va a la segunda (`router.push('/stack/p21/segunda')`) y otro va a la tercera **enviando un parámetro**:
+
+  ```tsx
+  router.push({ pathname: '/stack/p21/tercera', params: { userName: 'Cbas' } });
+  ```
+
+- **`SegundaScreen`:** un texto con el estilo «épico» de la práctica 20, un botón que va a la tercera **sin** parámetro y otro para volver con `router.back()`.
+- **`TerceraScreen`:** recibe el parámetro con el hook `useLocalSearchParams` y lo muestra:
+
+  ```tsx
+  const { userName } = useLocalSearchParams<{ userName?: string }>();
+  // <Text>Bienvenido, {userName ?? 'desconocido'}</Text>
+  ```
+
+  `userName` es opcional (`?`) porque se puede llegar a la tercera desde la segunda sin enviarlo. En ese caso el operador `??` muestra «desconocido». Los parámetros de ruta siempre llegan como texto.
+
+Desde cualquier pantalla se puede volver con el botón, con la flecha de la cabecera o con el botón «atrás» de Android. Ruta: `src/app/practica21.tsx`.
+
+**Captura:** _pendiente_ <!-- <img src="capturas/practica21.jpg" alt="Práctica 21" width="250"> -->
+
+**Problemas encontrados:**
+
+- `useLocalSearchParams` estaba fuera del componente, así que la tercera pantalla no se mostraba. Los hooks solo se pueden llamar dentro del cuerpo de un componente (o de otro hook): fuera se ejecutan una sola vez al cargar el archivo y React no sabe a qué componente pertenecen. Se ha movido dentro de `TerceraScreen`.
 
 **Estado:** ✅ Completada
 
@@ -386,7 +418,9 @@ Además del botón, se puede volver con la flecha de la cabecera y con el botón
 
 Se distinguen dos casos: **rechazar el permiso no es una excepción** (la promesa se resuelve con `status: 'denied'` y se comprueba con un `if`), mientras que **no poder obtener la posición sí lanza una excepción** (por eso el `try/catch` está en `doxear`). Se ha probado con la ubicación simulada del emulador (*Extended controls → Location*). Ruta: `src/app/practica29.tsx`.
 
-**Captura:** _pendiente_ <!-- <img src="capturas/practica29.jpg" alt="Práctica 29" width="250"> -->
+**Captura:**
+
+<img src="capturas/practica29.jpg" alt="Práctica 29" width="250">
 
 **Problemas encontrados:**
 
@@ -421,7 +455,9 @@ AsyncStorage solo guarda texto, así que el array se convierte con `JSON.stringi
 
 **Consultar.** El botón «Historial» llama a `verHistorial()`, que lee la clave `historial` y la pasa al estado `historial` (`useState<Posicion[]>([])`). Una `FlatList` pinta cada posición usando la función `describir`, que da formato a la latitud y la longitud (`toFixed(5)`) y a la fecha (`new Date(pos.time).toLocaleString('es-ES')`). Ruta: `src/app/practica30.tsx`.
 
-**Captura:** _pendiente_ <!-- <img src="capturas/practica30.jpg" alt="Práctica 30" width="250"> -->
+**Captura:**
+
+<img src="capturas/practica30.jpg" alt="Práctica 30" width="250">
 
 **Problemas encontrados:**
 
@@ -438,7 +474,7 @@ AsyncStorage solo guarda texto, así que el array se convierte con `JSON.stringi
 | 15. Completar el formulario | ⏳ Pendiente (solo plantilla) |
 | 16. Lista de productos | ⏳ Pendiente (solo plantilla) |
 | 17. Tarjetas para calcular el IMC | ⏳ Pendiente (solo plantilla) |
-| 21 a 28 | ⏳ Pendientes |
+| 22 a 28 | ⏳ Pendientes |
 | 31 a 40 | ⏳ Pendientes |
 
 ---

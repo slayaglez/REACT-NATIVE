@@ -12,8 +12,9 @@ export default function RootLayout() {
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
       <AnimatedSplashOverlay />
       <Stack>
-        {/* La práctica 20 tiene su propio Stack; evita una cabecera doble */}
         <Stack.Screen name="stack/p20" options={{ headerShown: false }} />
+        <Stack.Screen name="stack/p21" options={{ headerShown: false }} />
+        <Stack.Screen name="stack/p22" options={{ headerShown: false }} />
       </Stack>
     </ThemeProvider>
   );
