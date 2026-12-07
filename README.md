@@ -396,6 +396,32 @@ Desde cualquier pantalla se puede volver con el botón, con la flecha de la cabe
 
 **Estado:** ✅ Completada
 
+## Práctica 22. Personalizar la cabecera
+
+**Procedimiento:** misma organización que las prácticas 20 y 21, en `src/app/stack/p22/`, con dos pantallas (`PrimeraScreen` y `SegundaScreen`, en `src/screens/p22/`). `src/app/practica22.tsx` redirige a `/stack/p22`. La primera pantalla abre la segunda con `router.push('/stack/p22/segunda')`, y la segunda tiene un botón «Volver» con `router.back()`.
+
+La práctica se resuelve en `src/app/stack/p22/_layout.tsx`, con las `options` de cada `Stack.Screen`:
+
+```tsx
+<Stack.Screen name="index" options={{
+  title: 'CBAS',                                  // mi nombre como título
+  headerTitleAlign: 'center',                     // título centrado
+  headerStyle: { backgroundColor: 'crimson' },    // fondo de la cabecera
+  headerTintColor: '#fff',                        // título (y flecha) en blanco
+  headerBackVisible: false,                       // oculta el botón visual de regreso
+}} />
+```
+
+La segunda pantalla usa las mismas opciones con otro título («Protagonista») y otro color de fondo (`purple`), para que se note el cambio de pantalla en la cabecera. Su texto reutiliza el estilo «épico» de la práctica 20, con fondo azul marino.
+
+**Comparación con los gestos de Android:** `headerBackVisible: false` solo oculta la **flecha de la cabecera**. No bloquea la navegación: desde la segunda pantalla se puede seguir volviendo con el botón «atrás» del sistema o con el gesto de deslizar desde el borde. Para impedir de verdad la vuelta harían falta otras opciones (por ejemplo, `gestureEnabled: false` y controlar el botón «atrás»), que no pide esta práctica. Ruta: `src/app/practica22.tsx`.
+
+**Captura:** _pendiente_ <!-- <img src="capturas/practica22.jpg" alt="Práctica 22" width="250"> -->
+
+**Problemas encontrados:** —
+
+**Estado:** ✅ Completada
+
 ## Práctica 29. Localización del dispositivo
 
 **Procedimiento:** se ha instalado `expo-location` con `npx expo install expo-location` y se ha importado como módulo (`import * as Location from 'expo-location'`). La pantalla `src/screens/Practica29.tsx` tiene dos botones y un estado `mensaje` que se muestra en un `Text`:
@@ -474,7 +500,7 @@ AsyncStorage solo guarda texto, así que el array se convierte con `JSON.stringi
 | 15. Completar el formulario | ⏳ Pendiente (solo plantilla) |
 | 16. Lista de productos | ⏳ Pendiente (solo plantilla) |
 | 17. Tarjetas para calcular el IMC | ⏳ Pendiente (solo plantilla) |
-| 22 a 28 | ⏳ Pendientes |
+| 23 a 28 | ⏳ Pendientes |
 | 31 a 40 | ⏳ Pendientes |
 
 ---
