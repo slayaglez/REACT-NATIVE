@@ -166,7 +166,9 @@ setIndice(Math.floor(Math.random() * imagenes.length));
 
 Debajo de la imagen (250 × 250, `resizeMode: 'cover'`) aparecen su nombre y su posición en la colección, por ejemplo «Ada (4/4)». Ruta: `src/app/practica09_1.tsx`.
 
-**Captura:** _pendiente_ <!-- <img src="capturas/practica9_1.jpg" alt="Práctica 9.1" width="250"> -->
+**Captura:**
+
+<img src="capturas/practica9_1.jpg" alt="Práctica 9.1" width="250">
 
 **Problemas encontrados:**
 
@@ -189,7 +191,9 @@ La lógica utiliza cuatro estados:
 
 Las operaciones (`+`, `-`, `X`, `/`) se resuelven con un `switch`, sin `eval`, y se pueden encadenar. También funcionan `AC`, `+-`, `%` y el punto decimal, que no se puede repetir. Ruta: `src/app/practica10.tsx`.
 
-**Captura:** _pendiente_ <!-- <img src="capturas/practica10.jpg" alt="Práctica 10" width="250"> -->
+**Captura:**
+
+<img src="capturas/practica10.jpg" alt="Práctica 10" width="250">
 
 **Problemas encontrados:**
 
@@ -211,7 +215,7 @@ return { pantalla, pulsarNumero, pulsarOperador, pulsarIgual, limpiar, cambiarSi
 
 `anterior`, `operador`, `nuevo`, `calcular` y `formatear` quedan encapsulados dentro del hook. La pantalla `src/screens/Practica11.tsx` obtiene esos valores con desestructuración (`const { pantalla, ... } = useCalculadora();`) y reutiliza sin cambios el JSX y el componente `BCalc` de la práctica 10. La práctica 10 se conserva intacta. Ruta: `src/app/practica11.tsx`.
 
-**Captura:** _pendiente_ <!-- <img src="capturas/practica11.jpg" alt="Práctica 11" width="250"> -->
+**Captura:** el resultado visual es idéntico al de la práctica 10 (solo cambia la organización interna del código), así que no se repite la captura.
 
 **Problemas encontrados:**
 
@@ -234,7 +238,9 @@ Alert.alert(`Cambiar el fondo a ${propuesto}?`, 'Si quieres solo', [
 
 El estado solo se modifica en el `onPress` de «Aceptar». Si se cancela, no se ejecuta nada y el fondo se mantiene. `propuesto` es una constante local de la función y no un estado, porque solo se usa dentro del diálogo y no tiene que verse en pantalla hasta que se acepta. Ruta: `src/app/practica12.tsx`.
 
-**Captura:** _pendiente_ <!-- <img src="capturas/practica12.jpg" alt="Práctica 12" width="250"> -->
+**Captura:**
+
+<img src="capturas/practica12.jpg" alt="Práctica 12" width="250">
 
 **Problemas encontrados:**
 
@@ -244,13 +250,100 @@ El estado solo se modifica en el `onPress` de «Aceptar». Si se cancela, no se 
 
 **Estado:** ✅ Completada
 
-## Prácticas 13 a 15
+## Práctica 14. Borde activado por Switch
+
+**Procedimiento:** la pantalla `src/screens/Practica14.tsx` guarda un estado booleano, `const [activo, setActivo] = useState(false)`, conectado a un `Switch` controlado:
+
+```tsx
+<Switch value={activo} onValueChange={setActivo} thumbColor={activo ? 'orange' : 'brown'} />
+```
+
+`onValueChange` recibe el nuevo valor (`true` o `false`), así que se le pasa directamente el *setter*. El indicador es marrón cuando está desactivado y naranja cuando está activado. El borde se aplica con un estilo condicional dentro del array de estilos del contenedor, que ocupa toda la pantalla (`flex: 1`):
+
+```tsx
+<View style={[styles.contenedor, activo && styles.contenedorRojo]}>
+```
+
+Cuando `activo` es `false`, la expresión vale `false` y React Native la ignora. `contenedorRojo` solo contiene lo que añade (`borderColor: 'red'` y `borderWidth: 8`). Ruta: `src/app/practica14.tsx`.
+
+**Captura:**
+
+<img src="capturas/practica14.jpg" alt="Práctica 14" width="250">
+
+**Problemas encontrados:**
+
+- El `borderWidth` estaba en el estilo base, así que con el interruptor apagado se veía un borde negro (el color por defecto). Se ha movido al estilo condicional.
+- Había una constante `activo` fuera del componente que no se usaba, porque el estado con el mismo nombre la tapaba. Se ha eliminado.
+
+**Estado:** ✅ Completada
+
+## Práctica 18. Diario de emociones
+
+**Procedimiento:** la pantalla `src/screens/Practica18.tsx` tiene un `TextInput` controlado, un botón «Añadir» y una `FlatList` con las entradas. Cada entrada sigue el tipo:
+
+```ts
+type Entrada = { id: string; texto: string; fecha: string };
+```
+
+y se guarda en el estado `useState<Entrada[]>([])`. La función `agregar` ignora los textos vacíos (`texto.trim() == ''`), crea la fecha **en el momento de pulsar** (`new Date()`, con `toLocaleDateString()` y `toLocaleTimeString()`, que incluye los segundos), usa `Date.now()` como identificador y añade la entrada sin modificar el array anterior:
+
+```ts
+setEntradas(actuales => [nueva, ...actuales]);
+```
+
+El operador *spread* crea un array nuevo con la entrada nueva delante. Si se usara `push`, el array sería el mismo y React no volvería a pintar la lista.
+
+El icono se decide al pintar cada fila con dos funciones, `asignaIcono` y `asignaColor`: si el texto incluye `:-)` muestra `happy-outline` en verde, si incluye `:-(` muestra `sad-outline` en rojo y, en otro caso, `help-circle-outline` en gris. Los iconos son de `Ionicons` (`@expo/vector-icons`). Ruta: `src/app/practica18.tsx`.
+
+**Captura:**
+
+<img src="capturas/practica18.jpg" alt="Práctica 18" width="250">
+
+**Problemas encontrados:**
+
+- `@expo/vector-icons` no estaba instalado. Se ha añadido con `npx expo install @expo/vector-icons`.
+- La fecha se calculaba fuera de la función del botón, así que todas las entradas habrían tenido la misma hora. Se ha movido dentro de `agregar`.
+- La primera versión usaba `[].push(nueva)`, que devuelve un número (la longitud) y además partía de un array vacío. Se ha sustituido por el *spread*.
+- En `renderItem` se mostraba `texto` (lo escrito en el campo) en lugar de `item.texto` (lo guardado en cada entrada).
+- Al devolver el icono y el color en un mismo objeto, TypeScript convertía el nombre del icono en un `string` genérico y `name` no lo aceptaba. Se ha resuelto con dos funciones que devuelven textos fijos.
+
+**Estado:** ✅ Completada
+
+## Práctica 19. Insertar emoticonos en el texto
+
+**Procedimiento:** la pantalla `src/screens/Practica19.tsx` muestra una fila de iconos (`flexDirection: 'row'`) encima de un `TextInput` controlado por el estado `texto`. Cada icono de `Ionicons` va dentro de un `TouchableOpacity`, porque un icono por sí solo no es pulsable. Al pulsar, se añade la secuencia al final del texto partiendo del valor actual:
+
+```ts
+setTexto(actual => actual + ':-) ');
+```
+
+- `happy-outline` (verde) añade `:-)`.
+- `sad-outline` (rojo) añade `:-(`.
+
+Ruta: `src/app/practica19.tsx`.
+
+**Captura:**
+
+<img src="capturas/practica19.jpg" alt="Práctica 19" width="250">
+
+**Problemas encontrados:**
+
+- `onPress={() => agregarHappy}` devolvía la función sin llamarla, y al pulsar no pasaba nada. Se ha cambiado a `() => agregarHappy()`.
+- La primera versión usaba `setTexto(':-)')`, que borraba lo escrito. Se ha cambiado a la forma `actual => actual + ...`.
+- Se había copiado de la práctica 18 la comprobación de texto vacío, que impedía insertar un emoticono en un campo vacío. Se ha eliminado.
+- La fila de iconos tenía `flex: 1` y ocupaba media pantalla.
+
+**Estado:** ✅ Completada
+
+## Prácticas pendientes
 
 | Práctica | Estado |
 | --- | --- |
 | 13. Introducir el color | ⏳ Pendiente (solo plantilla) |
-| 14. Borde activado por Switch | ⏳ Pendiente (solo plantilla) |
 | 15. Completar el formulario | ⏳ Pendiente (solo plantilla) |
+| 16. Lista de productos | ⏳ Pendiente (solo plantilla) |
+| 17. Tarjetas para calcular el IMC | ⏳ Pendiente (solo plantilla) |
+| 20 a 40 | ⏳ Pendientes |
 
 ---
 
