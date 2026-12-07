@@ -277,6 +277,46 @@ Cuando `activo` es `false`, la expresión vale `false` y React Native la ignora.
 
 **Estado:** ✅ Completada
 
+## Práctica 15. Completar el formulario
+
+**Procedimiento:** la pantalla `src/screens/Practica15.tsx` guarda los cuatro campos del formulario en **un único estado** con forma de objeto:
+
+```tsx
+type FichaPersona = { nombre: string; edad: string; casado: boolean; jubilado: boolean };
+const [datos, setDatos] = useState<FichaPersona>({ nombre: '', edad: '', casado: false, jubilado: false });
+```
+
+La edad se guarda como texto porque `TextInput` siempre devuelve texto. Si se convirtiera a número en cada tecla, el campo no se podría dejar vacío. Solo se convierte con `Number()` al validar.
+
+Todos los controles se actualizan con una sola función genérica:
+
+```tsx
+function cambiarCampo<arg extends keyof FichaPersona>(campo: arg, valor: FichaPersona[arg]) {
+  setDatos(actual => ({ ...actual, [campo]: valor }));
+}
+```
+
+- `{ ...actual, [campo]: valor }` copia el objeto con *spread* y sobrescribe solo la propiedad cuyo nombre está en `campo`. Sin el *spread* se perderían los otros tres campos.
+- `keyof FichaPersona` limita `campo` a `'nombre' | 'edad' | 'casado' | 'jubilado'`, y `FichaPersona[arg]` obliga a que el valor tenga el tipo de ese campo (por ejemplo, `boolean` para `casado`).
+
+El formulario tiene dos `TextInput` (nombre, y edad con `keyboardType="numeric"`) y dos `Switch` (casado, el campo que había que incorporar, y jubilado), cada uno en una fila con el estilo `fila` (`flexDirection: 'row'`, `justifyContent: 'space-between'`).
+
+El botón «Enviar» llama a `enviar()`, que valida con *returns* tempranos y muestra el resultado con `Alert.alert`:
+
+- Si el nombre está vacío (`trim() === ''`) → alerta de error.
+- Si la edad está vacía, no es un número (`isNaN`) o es negativa → alerta de error. Hay que comprobar el vacío aparte porque `Number('')` vale `0`, no `NaN`.
+- Si todo es correcto → resumen con los cuatro campos. Los booleanos se convierten en texto con el operador ternario (`datos.casado ? 'casado' : 'solo'`).
+
+Ruta: `src/app/practica15.tsx`.
+
+**Captura:** _pendiente_ <!-- <img src="capturas/practica15.jpg" alt="Práctica 15" width="250"> -->
+
+**Problemas encontrados:**
+
+- Los `TextInput` no se veían. Dentro de una fila, un `TextInput` vacío no tiene ancho propio, y en Android tampoco tiene borde ni fondo por defecto. Se les ha añadido el estilo `input` con `flex: 1` (ocupa el espacio libre de la fila) y un borde.
+
+**Estado:** ✅ Completada
+
 ## Práctica 18. Diario de emociones
 
 **Procedimiento:** la pantalla `src/screens/Practica18.tsx` tiene un `TextInput` controlado, un botón «Añadir» y una `FlatList` con las entradas. Cada entrada sigue el tipo:
@@ -497,7 +537,6 @@ AsyncStorage solo guarda texto, así que el array se convierte con `JSON.stringi
 | Práctica | Estado |
 | --- | --- |
 | 13. Introducir el color | ⏳ Pendiente (solo plantilla) |
-| 15. Completar el formulario | ⏳ Pendiente (solo plantilla) |
 | 16. Lista de productos | ⏳ Pendiente (solo plantilla) |
 | 17. Tarjetas para calcular el IMC | ⏳ Pendiente (solo plantilla) |
 | 23 a 28 | ⏳ Pendientes |
