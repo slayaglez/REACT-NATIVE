@@ -379,4 +379,7 @@ Network Trash Folder
 Temporary Items
 .apdisk
 
+# Markdowns
+IGNORE.md
+
 # End of https://www.toptal.com/developers/gitignore/api/reactnative,node
