@@ -368,6 +368,39 @@ Se distinguen dos casos: **rechazar el permiso no es una excepción** (la promes
 
 **Estado:** ✅ Completada
 
+## Práctica 30. Historial de ubicaciones
+
+**Procedimiento:** la pantalla `src/screens/Practica30.tsx` amplía la práctica 29, que se conserva intacta. Se ha instalado AsyncStorage con `npx expo install @react-native-async-storage/async-storage`. Cada posición sigue el tipo:
+
+```ts
+type Posicion = { lat: number, lon: number, time: number }
+```
+
+donde `time` es el `timestamp` que devuelve `getCurrentPositionAsync`.
+
+**Guardar.** En `doxear()`, después de obtener la posición (y de pedir el permiso si hace falta, como en la 29), se lee el historial anterior, se añade la nueva posición al final y se guarda de nuevo, sin sustituir lo que había:
+
+```ts
+const texto = await AsyncStorage.getItem('historial');
+const anteriores: Posicion[] = texto ? JSON.parse(texto) : [];
+const nuevo = [...anteriores, pos];
+await AsyncStorage.setItem('historial', JSON.stringify(nuevo));
+setMensaje(`Guardada: ${pos.lat}, ${pos.lon}`);
+```
+
+AsyncStorage solo guarda texto, así que el array se convierte con `JSON.stringify` al guardar y con `JSON.parse` al leer. La primera vez `getItem` devuelve `null` y se parte de un array vacío.
+
+**Consultar.** El botón «Historial» llama a `verHistorial()`, que lee la clave `historial` y la pasa al estado `historial` (`useState<Posicion[]>([])`). Una `FlatList` pinta cada posición usando la función `describir`, que da formato a la latitud y la longitud (`toFixed(5)`) y a la fecha (`new Date(pos.time).toLocaleString('es-ES')`). Ruta: `src/app/practica30.tsx`.
+
+**Captura:** _pendiente_ <!-- <img src="capturas/practica30.jpg" alt="Práctica 30" width="250"> -->
+
+**Problemas encontrados:**
+
+- Al escribir `timestamp`, el autocompletado del IDE añadió un import de un archivo interno de `react-native-reanimated` que no se usaba. Se ha eliminado.
+- Se usaba `time` como clave de la `FlatList`, pero al pedir la ubicación dos veces seguidas Android devuelve la misma lectura con el mismo `timestamp`, y las claves se repetían. `timestamp` es la hora en que se calculó la posición, no la de la pulsación. Se ha usado el índice como clave (`keyExtractor={(pos, i) => i.toString()}`), que aquí es seguro porque el historial solo crece por el final y nunca se borra ni se reordena.
+
+**Estado:** ✅ Completada
+
 ## Prácticas pendientes
 
 | Práctica | Estado |
@@ -377,7 +410,7 @@ Se distinguen dos casos: **rechazar el permiso no es una excepción** (la promes
 | 16. Lista de productos | ⏳ Pendiente (solo plantilla) |
 | 17. Tarjetas para calcular el IMC | ⏳ Pendiente (solo plantilla) |
 | 20 a 28 | ⏳ Pendientes |
-| 30 a 40 | ⏳ Pendientes |
+| 31 a 40 | ⏳ Pendientes |
 
 ---
 
