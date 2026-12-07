@@ -335,6 +335,39 @@ Ruta: `src/app/practica19.tsx`.
 
 **Estado:** ✅ Completada
 
+## Práctica 29. Localización del dispositivo
+
+**Procedimiento:** se ha instalado `expo-location` con `npx expo install expo-location` y se ha importado como módulo (`import * as Location from 'expo-location'`). La pantalla `src/screens/Practica29.tsx` tiene dos botones y un estado `mensaje` que se muestra en un `Text`:
+
+- **Pedir permiso** → `preguntar()`, que llama a `Location.requestForegroundPermissionsAsync()`. Si el `status` es `'granted'`, muestra «Permiso concedido» y devuelve `true`; si no, muestra un aviso y devuelve `false`. Basta con el permiso en primer plano.
+- **Obtener ubicación** → `doxear()`, que primero se asegura de que hay permiso y, si no lo hay, se detiene:
+
+  ```ts
+  if (!(await preguntar())) return;
+  ```
+
+  Después obtiene la posición dentro de un `try/catch` y muestra la latitud y la longitud:
+
+  ```ts
+  const posicion = await Location.getCurrentPositionAsync({});
+  setMensaje(`Latitud: ${posicion.coords.latitude}, Longitud: ${posicion.coords.longitude}`);
+  ```
+
+  Si el dispositivo no puede obtener la posición, el `catch` muestra el error.
+
+Se distinguen dos casos: **rechazar el permiso no es una excepción** (la promesa se resuelve con `status: 'denied'` y se comprueba con un `if`), mientras que **no poder obtener la posición sí lanza una excepción** (por eso el `try/catch` está en `doxear`). Se ha probado con la ubicación simulada del emulador (*Extended controls → Location*). Ruta: `src/app/practica29.tsx`.
+
+**Captura:** _pendiente_ <!-- <img src="capturas/practica29.jpg" alt="Práctica 29" width="250"> -->
+
+**Problemas encontrados:**
+
+- El componente estaba declarado como `async`. Un componente así devuelve una promesa en lugar de JSX y la pantalla no se puede pintar. Solo las funciones internas deben ser `async`.
+- El permiso se guardaba en constantes (`const permiso`), una fuera y otra dentro del `try`. La de dentro desaparecía al salir del bloque y la de fuera siempre valía `null`. Se ha sustituido por el valor que devuelve `preguntar()`.
+- `if (!preguntar())` no funcionaba: sin `await`, una función `async` devuelve una promesa, que siempre cuenta como verdadera. Además, `preguntar` no devolvía nada cuando sí había permiso.
+- En el *template string* se había escrito `$( )` en lugar de `${ }`, y se mostraba `altitude` (altura) en lugar de `longitude`.
+
+**Estado:** ✅ Completada
+
 ## Prácticas pendientes
 
 | Práctica | Estado |
@@ -343,7 +376,8 @@ Ruta: `src/app/practica19.tsx`.
 | 15. Completar el formulario | ⏳ Pendiente (solo plantilla) |
 | 16. Lista de productos | ⏳ Pendiente (solo plantilla) |
 | 17. Tarjetas para calcular el IMC | ⏳ Pendiente (solo plantilla) |
-| 20 a 40 | ⏳ Pendientes |
+| 20 a 28 | ⏳ Pendientes |
+| 30 a 40 | ⏳ Pendientes |
 
 ---
 
