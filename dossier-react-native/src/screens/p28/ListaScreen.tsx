@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
-import { listarPokemon, PokemonResumen } from '@/api/pokemon';
+import { imagenDe, listarPokemon, PokemonResumen } from '@/api/pokemon';
+import PokemonCard from '@/components/PokemonCard';
+import { Href, router } from 'expo-router';
 
 // Práctica 28. Aplicación Pokémon: pantalla de lista
 export default function ListaScreen() {
@@ -27,7 +29,13 @@ export default function ListaScreen() {
       <FlatList
         data={pokemons}
         keyExtractor={p => p.name}
-        renderItem={({ item }) => <Text style={{ padding: 12 }}>{item.name}</Text>}
+        renderItem={({ item }) => (
+          <PokemonCard
+            nombre={item.name}
+            imagen={imagenDe(item.url)}
+            onPress={() => router.push(`/pokemon/p28/${item.name}` as Href)}
+          />
+        )}
       />
     </View>
   );

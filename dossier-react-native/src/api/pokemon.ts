@@ -30,3 +30,8 @@ export async function obtenerPokemon(nombre: string): Promise<PokemonDetalle> {
   const datos = await respuesta.json();
   return datos;
 }
+
+export function imagenDe(url: string) {
+  const id = url.split('/').filter(Boolean).pop();
+  return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`;
+}
