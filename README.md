@@ -828,18 +828,93 @@ Los registros se muestran en una `FlatList` con el identificador de la base de d
 
 **Estado:** ✅ Completada
 
+## Práctica 34. Tienda de productos
+
+> **Nota:** el código de esta práctica lo generó el asistente de IA, a petición mía, para ver una implementación completa y funcional. Lo he probado en el móvil y aquí explico cómo funciona (ver el aviso final).
+
+**Procedimiento:** la tienda tiene **pestañas** (`Tabs` de Expo Router) en `src/app/tienda/p34/`. `src/app/practica34.tsx` redirige a `/tienda/p34`.
+
+```text
+src/
+├── db/tienda.ts                 ← tabla productos y funciones de acceso a datos
+├── screens/p34/
+│   ├── AltaScreen.tsx           ← pestaña «Alta»
+│   └── ConsultaScreen.tsx       ← pestaña «Consulta»
+└── app/tienda/p34/
+    ├── _layout.tsx              ← <Tabs> con dos Tabs.Screen e iconos de Ionicons
+    ├── index.tsx                → AltaScreen
+    └── lista.tsx                → ConsultaScreen
+```
+
+El `_layout.tsx` funciona igual que los de Stack de las prácticas 20 a 22, pero con `<Tabs>`: cada `Tabs.Screen` es una pestaña de la barra inferior, y su icono se define con `tabBarIcon`.
+
+**Base de datos (`src/db/tienda.ts`).** Usa la misma `dossier.db` que las personas, pero en otra tabla, la del enunciado:
+
+```sql
+CREATE TABLE IF NOT EXISTS productos (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  nombre TEXT NOT NULL,
+  precio REAL NOT NULL,
+  stock INTEGER NOT NULL DEFAULT 0,
+  descontinuado INTEGER NOT NULL DEFAULT 0
+);
+```
+
+SQLite no tiene booleanos, así que `descontinuado` se guarda como `0`/`1` (`descontinuado ? 1 : 0`). `guardarProducto` hace un `INSERT` con cuatro parámetros `?`.
+
+`buscarProductos(filtros)` construye un **`SELECT` parametrizado** añadiendo una condición por cada filtro relleno:
+
+```ts
+let sql = 'SELECT * FROM productos WHERE 1 = 1';
+const params: (string | number)[] = [];
+if (texto !== '') { sql += ' AND nombre LIKE ?'; params.push(`%${texto}%`); }
+if (/* mínimo válido */) { sql += ' AND precio >= ?'; params.push(min); }
+if (/* máximo válido */) { sql += ' AND precio <= ?'; params.push(max); }
+sql += filtros.ordenarPorNombre ? ' ORDER BY nombre COLLATE NOCASE ASC' : ' ORDER BY id';
+return await db.getAllAsync<Producto>(sql, params);
+```
+
+- `WHERE 1 = 1` siempre es verdadero y permite encadenar todas las condiciones con `AND`.
+- `LIKE '%texto%'` busca la **subcadena**: `%` significa «cualquier cosa». El `%` va en el valor del parámetro, no en el SQL.
+- Los **valores** van siempre como parámetros `?`, en el mismo orden en el array `params`. El `ORDER BY` no puede ser un parámetro (los `?` solo sirven para valores), así que se elige entre **dos textos fijos del programa**, nunca a partir de lo que escribe el usuario.
+- `COLLATE NOCASE` ordena sin distinguir mayúsculas y minúsculas. Por defecto SQLite compara por el código de cada carácter y todas las mayúsculas irían antes que las minúsculas («Zumo» antes que «agua»). Solo funciona con letras del alfabeto inglés: no ordena bien tildes ni `ñ`.
+
+**Pestaña «Alta».** Es un formulario como el de la práctica 15: nombre, precio y stock en `TextInput` controlados (los números se guardan como texto y se convierten al guardar, admitiendo coma decimal) y un `Switch` para «descontinuado». Valida con *returns* tempranos (nombre no vacío, precio ≥ 0, stock entero ≥ 0), guarda y muestra el id asignado.
+
+**Pestaña «Consulta».** Tiene filtros de nombre, precio mínimo y precio máximo, un `Switch` para ordenar por nombre y una `FlatList` con fondo alternado. **La lista se filtra mientras se escribe**, gracias a dos hooks:
+
+- `useCallback` memoriza la función `buscar` y solo la vuelve a crear cuando cambia algún filtro (`[texto, min, max, ordenar]`).
+- `useFocusEffect` (de `expo-router`) ejecuta la búsqueda cada vez que la pestaña **gana el foco** y cada vez que cambia `buscar`. Con un `useEffect(..., [])` no bastaría, porque las pestañas no se desmontan al cambiar de una a otra y los productos recién dados de alta no aparecerían.
+
+Ruta: `src/app/practica34.tsx`.
+
+**Capturas** (pestaña «Alta» tras guardar un producto y pestaña «Consulta» con el orden por nombre activado):
+
+<img src="capturas/practica34_alta.jpg" alt="Práctica 34, alta" width="250"> <img src="capturas/practica34_consulta.jpg" alt="Práctica 34, consulta" width="250">
+
+**Problemas encontrados:**
+
+- El linter avisó de que faltaba `buscar` en las dependencias del efecto. Se ha resuelto convirtiendo `buscar` en un `useCallback` con los filtros como dependencias.
+- Aparecen dos cabeceras («Tienda», del Stack raíz, y el título de la pestaña). No afecta al funcionamiento.
+
+**Estado:** ✅ Completada
+
 ## Prácticas pendientes
 
 | Práctica | Estado |
 | --- | --- |
 | 23 a 27 | ⏳ Pendientes |
 | 31 | ⏳ Pendiente |
-| 34 a 40 | ⏳ Pendientes |
+| 35 a 40 | ⏳ Pendientes |
 
 ---
 
-## Aviso sobre la redacción de este README
+## Aviso sobre el uso de IA
 
-Las prácticas las he hecho yo: el código, las decisiones y las pruebas en el emulador. Para ser más eficiente, este README lo ha ido redactando en paralelo un asistente de IA (Claude, mediante Claude Code) a partir de mi código y mis capturas. Después he revisado su contenido para comprobar que describe correctamente lo que hice.
+En este dossier he contado con la ayuda de un asistente de IA (Claude, mediante Claude Code). Lo detallo para que quede claro qué parte del trabajo es mía.
 
-En las prácticas 8 y 9 me quedé atascado y el asistente generó un código de referencia. Lo he estudiado en profundidad y probado en mi dispositivo.
+**Cómo he trabajado.** He probado cada práctica en mi móvil Android, he hecho las capturas y he tomado las decisiones finales. El asistente me ha explicado conceptos, me ha guiado paso a paso y ha revisado mi código señalando los errores. En algunas prácticas también me ha dado plantillas, fragmentos de código o código de referencia.
+
+**Este README** lo ha redactado el asistente a partir de mi código y mis capturas, y yo he revisado que describe correctamente lo que hice. Los apartados "Problemas encontrados" recogen errores reales que cometí durante el desarrollo.
+
+Nótese que no hay código generado por IA, solo referencias, debugging y este README.md, además, **TODO** el código que entrego lo sé explicar, algo que muchos no podrán afirmar (aunque acaben sacando la misma nota).

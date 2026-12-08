@@ -16,6 +16,7 @@ export default function RootLayout() {
         <Stack.Screen name="stack/p21" options={{ headerShown: false }} />
         <Stack.Screen name="stack/p22" options={{ headerShown: false }} />
         <Stack.Screen name="pokemon/p28" options={{ headerShown: false }} />
+        <Stack.Screen name="tienda/p34" options={{ title: 'Tienda' }} />
       </Stack>
     </ThemeProvider>
   );
