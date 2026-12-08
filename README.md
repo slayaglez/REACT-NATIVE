@@ -284,7 +284,9 @@ if (!colores.includes(color)) {
 
 Si el color no está en la lista, se avisa con una alerta y el fondo no cambia. **Cancelar** solo cierra el diálogo. Ruta: `src/app/practica13.tsx`.
 
-**Captura:** _pendiente_ <!-- <img src="capturas/practica13.jpg" alt="Práctica 13" width="250"> -->
+**Captura:**
+
+<img src="capturas/practica13.jpg" alt="Práctica 13" width="250">
 
 **Problemas encontrados:**
 
@@ -442,7 +444,9 @@ La validación `a > 0 && p > 0` evita dividir entre cero y descarta los campos v
 
 **Comunicación hijo → padre:** el hijo no puede modificar el estado del padre. El botón «Eliminar» llama a la función que recibe por props con su id, `onPress={() => onEliminar(id)}`, y es el padre quien actualiza su array. Gracias a `key={id}`, al eliminar una tarjeta del medio las demás conservan sus datos. Ruta: `src/app/practica17.tsx`.
 
-**Captura:** _pendiente_ <!-- <img src="capturas/practica17.jpg" alt="Práctica 17" width="250"> -->
+**Captura:**
+
+<img src="capturas/practica17.jpg" alt="Práctica 17" width="250">
 
 **Problemas encontrados:**
 
@@ -602,6 +606,76 @@ La segunda pantalla usa las mismas opciones con otro título («Protagonista») 
 
 **Estado:** ✅ Completada
 
+## Práctica 28. Aplicación Pokémon
+
+**Procedimiento:** la aplicación consulta [PokeAPI](https://pokeapi.co/) con `fetch` (sin Axios) y se organiza en capas:
+
+```text
+src/
+├── api/pokemon.ts               ← funciones HTTP y tipos
+├── components/PokemonCard.tsx   ← tarjeta reutilizable de la lista
+├── screens/p28/
+│   ├── ListaScreen.tsx
+│   └── DetalleScreen.tsx
+└── app/
+    ├── practica28.tsx           ← redirige a /pokemon/p28
+    └── pokemon/p28/
+        ├── _layout.tsx          ← Stack: «Pokédex» y «Detalle»
+        ├── index.tsx            → ListaScreen
+        └── [nombre].tsx         → DetalleScreen (ruta dinámica)
+```
+
+**Capa de API (`src/api/pokemon.ts`).** Las pantallas no conocen las URL ni `fetch`; solo llaman a estas funciones:
+
+```ts
+export async function listarPokemon(limite = 50): Promise<PokemonResumen[]> {
+  const respuesta = await fetch(`${BASE}/pokemon?limit=${limite}`);
+  if (!respuesta.ok) throw new Error(`Error ${respuesta.status} al cargar la lista`);
+  const datos = await respuesta.json();
+  return datos.results;
+}
+```
+
+`fetch` solo falla por sí mismo si no hay conexión. Si el servidor responde con un error (por ejemplo, un 404), hay que comprobar `respuesta.ok` y lanzar el error a mano. `obtenerPokemon(nombre)` sigue el mismo patrón con `/pokemon/{nombre}` y devuelve el JSON completo, tipado con `PokemonDetalle` (solo los campos que se usan: `id`, `name`, `height`, `weight`, `types` y `sprites`).
+
+**Lista (`ListaScreen`).** Tres estados representan los tres momentos de la petición: `pokemons` (datos), `cargando` (empieza en `true`) y `error` (`string | null`). La carga se hace en un `useEffect` con dependencias vacías, que se ejecuta una sola vez después del primer renderizado:
+
+```tsx
+useEffect(() => {
+  listarPokemon()
+    .then(lista => setPokemons(lista))
+    .catch(e => setError(String(e)))
+    .finally(() => setCargando(false));
+}, []);
+```
+
+Si la petición se hiciera directamente en el cuerpo del componente, cada `setPokemons` provocaría un nuevo renderizado y otra petición, en un bucle infinito. La función de `useEffect` no puede ser `async`, por eso se usan `.then` / `.catch` / `.finally`. Con *returns* tempranos se muestra un `ActivityIndicator` mientras carga, un mensaje de **error de conexión** o «No hay resultados» si la lista llega vacía. Si todo va bien, se muestra una `FlatList` de `PokemonCard`.
+
+**Imágenes de la lista.** El listado de PokeAPI solo devuelve `name` y `url`. Pedir el detalle de cada Pokémon para sacar su imagen supondría 51 peticiones (el problema N+1). Como el id viene al final de la `url` y las imágenes oficiales siguen el patrón `/{id}.png`, la función `imagenDe` construye la misma URL que devolvería `sprites.front_default`:
+
+```ts
+const id = url.split('/').filter(Boolean).pop();   // '.../pokemon/25/' → '25'
+return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`;
+```
+
+**Tarjeta (`PokemonCard`).** Recibe `nombre`, `imagen` y `onPress`. La tarjeta no sabe a dónde navegar: es el padre quien decide, igual que `onEliminar` en la práctica 17. Muestra la imagen (60 × 60; una imagen remota sin tamaño no se ve) y el nombre con `textTransform: 'capitalize'`.
+
+**Ruta dinámica y detalle.** Al pulsar una tarjeta se navega con `router.push(`/pokemon/p28/${item.name}`)`. Los corchetes de `[nombre].tsx` indican que ese segmento de la URL es una variable, así que un único archivo sirve para todos los Pokémon. `DetalleScreen` lo lee con `useLocalSearchParams<{ nombre: string }>()` y repite el patrón de tres estados, esta vez con `[nombre]` como dependencia del `useEffect`. El `if (pokemon === null)` hace además de *type guard*: después de él, TypeScript sabe que `pokemon` no es `null`. Se muestran la imagen (solo si `sprites.front_default` existe), el número y el nombre, la altura y el peso (la API los da en decímetros y hectogramos, por eso se dividen entre 10) y los tipos con `types.map(t => t.type.name).join(', ')`. Ruta: `src/app/practica28.tsx`.
+
+**Capturas** (progresión del desarrollo):
+
+1. Primera versión de la lista: solo los nombres, para comprobar que la petición y el `useEffect` funcionan.
+2. Lista final con `PokemonCard`: imagen construida con `imagenDe` y nombre con `textTransform: 'capitalize'`.
+3. Pantalla de detalle de Venusaur, abierta con la ruta dinámica `/pokemon/p28/venusaur`: número, altura, peso y sus dos tipos.
+
+<img src="capturas/practica28_1.jpg" alt="Práctica 28, lista solo con nombres" width="250"> <img src="capturas/practica28_2.jpg" alt="Práctica 28, lista con tarjetas" width="250"> <img src="capturas/practica28_3.jpg" alt="Práctica 28, detalle" width="250">
+
+**Problemas encontrados:**
+
+- En `obtenerPokemon` se escribió `nombre.toLocaleLowerCase` sin paréntesis. En lugar de llamar a la función, se concatenaba la propia función convertida en texto y la URL daba 404. TypeScript no lo detecta porque sumar un texto y una función es válido.
+
+**Estado:** ✅ Completada
+
 ## Práctica 29. Localización del dispositivo
 
 **Procedimiento:** se ha instalado `expo-location` con `npx expo install expo-location` y se ha importado como módulo (`import * as Location from 'expo-location'`). La pantalla `src/screens/Practica29.tsx` tiene dos botones y un estado `mensaje` que se muestra en un `Text`:
@@ -659,6 +733,8 @@ setMensaje(`Guardada: ${pos.lat}, ${pos.lon}`);
 
 AsyncStorage solo guarda texto, así que el array se convierte con `JSON.stringify` al guardar y con `JSON.parse` al leer. La primera vez `getItem` devuelve `null` y se parte de un array vacío.
 
+**Comprobación:** se han guardado varias posiciones, se ha cerrado la aplicación por completo y, al volver a abrirla y pulsar «Historial», todas seguían apareciendo.
+
 **Consultar.** El botón «Historial» llama a `verHistorial()`, que lee la clave `historial` y la pasa al estado `historial` (`useState<Posicion[]>([])`). Una `FlatList` pinta cada posición usando la función `describir`, que da formato a la latitud y la longitud (`toFixed(5)`) y a la fecha (`new Date(pos.time).toLocaleString('es-ES')`). Ruta: `src/app/practica30.tsx`.
 
 **Captura:**
@@ -672,12 +748,52 @@ AsyncStorage solo guarda texto, así que el array se convierte con `JSON.stringi
 
 **Estado:** ✅ Completada
 
+## Práctica 32. Guardar personas
+
+**Procedimiento:** se ha instalado SQLite con `npx expo install expo-sqlite`. Como pide el enunciado, el acceso a datos está separado de la pantalla, en `src/db/personas.ts`:
+
+```ts
+export async function abrirDb() {
+  const db = await SQLite.openDatabaseAsync('dossier.db');
+  await db.execAsync(`
+    PRAGMA foreign_keys = ON;
+    CREATE TABLE IF NOT EXISTS personas (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      nombre TEXT NOT NULL
+    );
+  `);
+  return db;
+}
+
+export async function guardarPersona(nombre: string) {
+  const db = await abrirDb();
+  const resultado = await db.runAsync('INSERT INTO personas (nombre) VALUES (?)', nombre);
+  return resultado.lastInsertRowId;
+}
+```
+
+- `openDatabaseAsync` abre el archivo `dossier.db`, o lo crea la primera vez.
+- `execAsync` se usa solo para SQL fijo de preparación. `CREATE TABLE IF NOT EXISTS` crea la tabla la primera vez y no hace nada las siguientes, así que **no se duplica al volver a entrar en la pantalla**.
+- El `id` lo asigna SQLite (`AUTOINCREMENT`), y `runAsync` devuelve en `lastInsertRowId` el id del registro insertado.
+- El nombre se pasa como **parámetro** (`?`) y no concatenado en la cadena SQL. Así SQLite lo trata siempre como un dato y se evita la **inyección SQL** (un nombre como `x'); DROP TABLE personas; --` no se ejecutaría como código).
+
+La pantalla `src/screens/Practica32.tsx` tiene un `TextInput` controlado por el estado `nombre`, un botón «Guardar» y un `Text` con el estado `mensaje`. La función `guardar` es `async`: ignora los nombres vacíos, llama a `guardarPersona(nombre.trim())` dentro de un `try/catch` y muestra el id asignado (o el error), y después vacía el campo. Ruta: `src/app/practica32.tsx`.
+
+**Captura:** _pendiente_ <!-- <img src="capturas/practica32.jpg" alt="Práctica 32" width="250"> -->
+
+**Problemas encontrados:**
+
+- Al pulsar «Guardar» no pasaba nada: el `TextInput` no tenía `value` ni `onChangeText`, así que el estado `nombre` se quedaba en `''` y `guardar` salía en la comprobación de nombre vacío.
+
+**Estado:** ✅ Completada
+
 ## Prácticas pendientes
 
 | Práctica | Estado |
 | --- | --- |
-| 23 a 28 | ⏳ Pendientes |
-| 31 a 40 | ⏳ Pendientes |
+| 23 a 27 | ⏳ Pendientes |
+| 31 | ⏳ Pendiente |
+| 33 a 40 | ⏳ Pendientes |
 
 ---
 
