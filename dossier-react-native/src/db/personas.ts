@@ -21,3 +21,9 @@ export async function guardarPersona(nombre: string) {
   const resultado = await db.runAsync('INSERT INTO personas (nombre) VALUES (?)', nombre);
   return resultado.lastInsertRowId;
 }
+
+export async function listarPersonas(): Promise<Persona[]> {
+  const db = await abrirDb();
+  const personas = await db.getAllAsync<Persona>('SELECT * FROM personas');
+  return personas;
+}
