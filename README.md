@@ -779,11 +779,52 @@ export async function guardarPersona(nombre: string) {
 
 La pantalla `src/screens/Practica32.tsx` tiene un `TextInput` controlado por el estado `nombre`, un botón «Guardar» y un `Text` con el estado `mensaje`. La función `guardar` es `async`: ignora los nombres vacíos, llama a `guardarPersona(nombre.trim())` dentro de un `try/catch` y muestra el id asignado (o el error), y después vacía el campo. Ruta: `src/app/practica32.tsx`.
 
-**Captura:** _pendiente_ <!-- <img src="capturas/practica32.jpg" alt="Práctica 32" width="250"> -->
+**Captura:**
+
+<img src="capturas/practica32.jpg" alt="Práctica 32" width="250">
 
 **Problemas encontrados:**
 
 - Al pulsar «Guardar» no pasaba nada: el `TextInput` no tenía `value` ni `onChangeText`, así que el estado `nombre` se quedaba en `''` y `guardar` salía en la comprobación de nombre vacío.
+
+**Estado:** ✅ Completada
+
+## Práctica 33. Recuperar personas
+
+**Procedimiento:** amplía la práctica 32 en una pantalla nueva, `src/screens/Practica33.tsx`, para que las dos sigan accesibles desde el índice. Las dos comparten `src/db/personas.ts`, al que se ha añadido una función de consulta:
+
+```ts
+export async function listarPersonas(): Promise<Persona[]> {
+  const db = await abrirDb();
+  const personas = await db.getAllAsync<Persona>('SELECT * FROM personas');
+  return personas;
+}
+```
+
+`getAllAsync` devuelve un array con todas las filas de la consulta, y `<Persona>` indica a TypeScript la forma de cada fila (`{ id, nombre }`).
+
+En la pantalla, el estado `personas` (`useState<Persona[]>([])`) guarda el resultado. La **función de actualización** que pide el enunciado vuelve a consultar la tabla y actualiza el estado:
+
+```tsx
+async function actualizar() {
+  setPersonas(await listarPersonas());
+}
+```
+
+Se llama en dos momentos:
+
+- **Al abrir la pantalla**, con `useEffect(() => { actualizar(); }, [])`, para mostrar las personas ya guardadas (incluidas las de la práctica 32, porque es la misma tabla).
+- **Después de guardar**, al final de `guardar()`, para que la persona nueva aparezca al momento. La base de datos y el estado de React son independientes: insertar en SQLite no actualiza el estado por sí solo.
+
+Los registros se muestran en una `FlatList` con el identificador de la base de datos como clave, `keyExtractor={p => p.id.toString()}`. Es la clave primaria, así que nunca se repite. Ruta: `src/app/practica33.tsx`.
+
+**Captura:**
+
+<img src="capturas/practica33.jpg" alt="Práctica 33" width="250">
+
+**Problemas encontrados:**
+
+- En `keyExtractor` se usaba el array completo (`personas`) en lugar del elemento que recibe la función (`p`). `keyExtractor`, igual que `renderItem`, se llama una vez por cada elemento.
 
 **Estado:** ✅ Completada
 
@@ -793,7 +834,7 @@ La pantalla `src/screens/Practica32.tsx` tiene un `TextInput` controlado por el 
 | --- | --- |
 | 23 a 27 | ⏳ Pendientes |
 | 31 | ⏳ Pendiente |
-| 33 a 40 | ⏳ Pendientes |
+| 34 a 40 | ⏳ Pendientes |
 
 ---
 
