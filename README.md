@@ -407,6 +407,52 @@ Ruta: `src/app/practica16.tsx`.
 
 **Estado:** ✅ Completada
 
+## Práctica 17. Tarjetas para calcular el IMC
+
+**Procedimiento:** la práctica se divide en un componente padre (la pantalla) y un componente hijo (la tarjeta), cada uno con su propia responsabilidad:
+
+| | Padre: `src/screens/Practica17.tsx` | Hijo: `src/components/CardPersona.tsx` |
+| --- | --- | --- |
+| Guarda | Un array de identificadores (`useState<number[]>([])`) y un contador `siguiente` | Sus propios campos: `nombre`, `altura` y `peso` (tres `useState`) |
+| Hace | Añade y elimina tarjetas | Calcula y muestra el IMC |
+
+**Padre.** El botón «+» llama a `anadir()`, que añade el valor del contador al array con *spread* y lo incrementa. El id sale del contador y no de `ids.length`, porque al borrar tarjetas la longitud podría repetir un id existente. Para eliminar se usa `filter`, que crea un array nuevo sin ese id:
+
+```tsx
+setIds(actuales => actuales.filter(x => x !== id));
+```
+
+Las tarjetas se pintan con `map` y una **clave estable**, el propio id (no el índice, porque se pueden borrar tarjetas del medio):
+
+```tsx
+{ids.map(id => <CardPersona key={id} id={id} onEliminar={eliminar} />)}
+```
+
+**Hijo.** Recibe por props `id` y `onEliminar: (id: number) => void`. Tiene tres `TextInput` controlados con sus estados locales (altura y peso con `keyboardType="numeric"`). El IMC no es un estado, porque se **calcula** en cada renderizado a partir de los campos:
+
+```ts
+const a = Number(altura.replace(',', '.'));
+const p = Number(peso);
+const valido = a > 0 && p > 0;
+const imc = valido ? p / (a * a) : null;
+// <Text>IMC: {imc?.toFixed(1) ?? '-'}</Text>
+```
+
+La validación `a > 0 && p > 0` evita dividir entre cero y descarta los campos vacíos o no numéricos (`NaN > 0` es `false`). En el texto, `?.` evita llamar a `toFixed` si `imc` es `null`, y `??` muestra `-` en ese caso.
+
+**Comunicación hijo → padre:** el hijo no puede modificar el estado del padre. El botón «Eliminar» llama a la función que recibe por props con su id, `onPress={() => onEliminar(id)}`, y es el padre quien actualiza su array. Gracias a `key={id}`, al eliminar una tarjeta del medio las demás conservan sus datos. Ruta: `src/app/practica17.tsx`.
+
+**Captura:** _pendiente_ <!-- <img src="capturas/practica17.jpg" alt="Práctica 17" width="250"> -->
+
+**Problemas encontrados:**
+
+- El cálculo del IMC usaba `altura` y `peso` antes de declararlos como estados del componente.
+- Los `TextInput` vacíos no se distinguían: el borde `#ddd` y el placeholder gris claro de Android apenas se veían sobre el fondo blanco. Se ha oscurecido el borde y se han fijado `color` y `placeholderTextColor`.
+- Después de corregir el código, el móvil seguía mostrando la tarjeta antigua porque Fast Refresh no aplicaba los cambios. Se ha solucionado recargando la app (`r` en la terminal de Expo).
+- El IMC se quedaba en `-` al escribir la altura con coma (`1,75`), que es lo habitual con el teclado en español: `Number('1,75')` devuelve `NaN`. Se ha normalizado con `replace(',', '.')` antes de convertir.
+
+**Estado:** ✅ Completada
+
 ## Práctica 18. Diario de emociones
 
 **Procedimiento:** la pantalla `src/screens/Practica18.tsx` tiene un `TextInput` controlado, un botón «Añadir» y una `FlatList` con las entradas. Cada entrada sigue el tipo:
@@ -630,7 +676,6 @@ AsyncStorage solo guarda texto, así que el array se convierte con `JSON.stringi
 
 | Práctica | Estado |
 | --- | --- |
-| 17. Tarjetas para calcular el IMC | ⏳ Pendiente (solo plantilla) |
 | 23 a 28 | ⏳ Pendientes |
 | 31 a 40 | ⏳ Pendientes |
 
