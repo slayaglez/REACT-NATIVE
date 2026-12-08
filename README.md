@@ -250,6 +250,51 @@ El estado solo se modifica en el `onPress` de «Aceptar». Si se cancela, no se 
 
 **Estado:** ✅ Completada
 
+## Práctica 13. Introducir el color
+
+**Procedimiento:** como `Alert.prompt()` no funciona igual en Android e iOS, el color se pide con un diálogo propio hecho con `Modal`. La pantalla `src/screens/Practica13.tsx` usa tres estados:
+
+- `fondo`: color de fondo aplicado al contenedor (`style={[styles.contenedor, { backgroundColor: fondo }]}`), como en la práctica 12.
+- `visible`: controla si el `Modal` se muestra. El botón «Cambiar color» solo lo abre con `setVisible(true)`.
+- `colorEscrito`: valor del `TextInput` del diálogo (campo controlado).
+
+```tsx
+<Modal visible={visible} transparent animationType="fade" onRequestClose={() => setVisible(false)}>
+  <View style={{ flex: 1, justifyContent: 'center', padding: 24, backgroundColor: '#0008' }}>
+    <View style={{ padding: 20, backgroundColor: 'white', borderRadius: 12, gap: 10 }}>
+      <TextInput value={colorEscrito} onChangeText={setColorEscrito} placeholder="Color CSS" />
+      <Button title="Cancelar" onPress={() => setVisible(false)} />
+      <Button title="Aceptar" onPress={() => { cambiarFondo(); setVisible(false); }} />
+    </View>
+  </View>
+</Modal>
+```
+
+Con `transparent`, el `View` exterior (`#0008`, negro semitransparente) oscurece la pantalla de detrás. `onRequestClose` cierra el diálogo con el botón «atrás» de Android.
+
+**Validación:** al aceptar, `cambiarFondo()` normaliza el texto (`trim().toLowerCase()`, así « Red » vale como `red`) y lo compara con una lista de colores permitidos declarada fuera del componente:
+
+```ts
+if (!colores.includes(color)) {
+  Alert.alert(`${color} no es un color válido`, ...);
+} else {
+  setFondo(color);
+}
+```
+
+Si el color no está en la lista, se avisa con una alerta y el fondo no cambia. **Cancelar** solo cierra el diálogo. Ruta: `src/app/practica13.tsx`.
+
+**Captura:** _pendiente_ <!-- <img src="capturas/practica13.jpg" alt="Práctica 13" width="250"> -->
+
+**Problemas encontrados:**
+
+- El diálogo no se abría nunca: `visible` empezaba en `false` y faltaba el botón que lo pone a `true`.
+- El estado `fondo` no se aplicaba al contenedor, que tenía un fondo blanco fijo en el `StyleSheet`.
+- «Aceptar» hacía `setFondo(colorEscrito)` directamente, sin validar. Además, `colores.includes(color)` estaba suelto y su resultado no se usaba. Ahora «Aceptar» llama a `cambiarFondo()`, que decide con un `if`.
+- Se había copiado de la práctica 12 una segunda confirmación con `Alert`, innecesaria porque el `Modal` ya es el diálogo de confirmación. Se ha dejado solo la alerta de error.
+
+**Estado:** ✅ Completada
+
 ## Práctica 14. Borde activado por Switch
 
 **Procedimiento:** la pantalla `src/screens/Practica14.tsx` guarda un estado booleano, `const [activo, setActivo] = useState(false)`, conectado a un `Switch` controlado:
@@ -585,7 +630,6 @@ AsyncStorage solo guarda texto, así que el array se convierte con `JSON.stringi
 
 | Práctica | Estado |
 | --- | --- |
-| 13. Introducir el color | ⏳ Pendiente (solo plantilla) |
 | 17. Tarjetas para calcular el IMC | ⏳ Pendiente (solo plantilla) |
 | 23 a 28 | ⏳ Pendientes |
 | 31 a 40 | ⏳ Pendientes |
