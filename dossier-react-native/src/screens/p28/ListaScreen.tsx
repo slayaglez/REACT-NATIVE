@@ -47,5 +47,6 @@ const styles = StyleSheet.create({
     backgroundColor: 'white',
     flex: 1,
     padding: 20,
+    gap:10,
   },
 });
