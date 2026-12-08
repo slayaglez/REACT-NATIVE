@@ -309,11 +309,56 @@ El botón «Enviar» llama a `enviar()`, que valida con *returns* tempranos y mu
 
 Ruta: `src/app/practica15.tsx`.
 
-**Captura:** _pendiente_ <!-- <img src="capturas/practica15.jpg" alt="Práctica 15" width="250"> -->
+**Captura:**
+
+<img src="capturas/practica15.jpg" alt="Práctica 15" width="250">
 
 **Problemas encontrados:**
 
 - Los `TextInput` no se veían. Dentro de una fila, un `TextInput` vacío no tiene ancho propio, y en Android tampoco tiene borde ni fondo por defecto. Se les ha añadido el estilo `input` con `flex: 1` (ocupa el espacio libre de la fila) y un borde.
+
+**Estado:** ✅ Completada
+
+## Práctica 16. Lista de productos
+
+**Procedimiento:** la pantalla `src/screens/Practica16.tsx` declara fuera del componente, porque no cambian, el tipo y los datos:
+
+```ts
+type Producto = { id: string; nombre: string; precio: number; stock: number };
+const productos: Producto[] = [ { id: '1', nombre: 'Leche', precio: 1.2, stock: 30 }, /* ... 6 productos */ ];
+```
+
+Se muestran con una `FlatList` adaptada del ejemplo de personas del enunciado:
+
+```tsx
+<FlatList
+  data={productos}
+  keyExtractor={item => item.id}
+  renderItem={({ item, index }) => (
+    <View style={{ padding: 12, backgroundColor: index % 2 ? '#eee' : '#fff', flexDirection: 'row', justifyContent: 'space-between' }}>
+      <Text>{item.nombre}</Text>
+      <Text>{item.precio.toFixed(2)} €</Text>
+      <Text>{item.stock}</Text>
+    </View>
+  )}
+  ListHeaderComponent={<Text style={styles.cabecera}>...</Text>}
+/>
+```
+
+- Cada fila muestra **nombre, precio** (con dos decimales gracias a `toFixed(2)`) **y stock**, repartidos en horizontal con `flexDirection: 'row'` y `justifyContent: 'space-between'`.
+- **Fondo alternado:** `renderItem` recibe también el `index` de cada elemento. `index % 2` vale `0` en las posiciones pares (cuenta como falso, fondo blanco) y `1` en las impares (fondo gris).
+- **Sin separador:** no se usa `ItemSeparatorComponent`; el alternado de colores ya distingue las filas.
+- **Cabecera:** `ListHeaderComponent` pinta un `Text` encima de la lista que hace scroll con ella, con el estilo `cabecera` (`fontSize: 24`, `fontWeight: 'bold'`, `textAlign: 'center'`).
+
+Ruta: `src/app/practica16.tsx`.
+
+**Captura:**
+
+<img src="capturas/practica16.jpg" alt="Práctica 16" width="250">
+
+**Problemas encontrados:**
+
+- La primera versión solo mostraba el nombre. Se han añadido el precio y el stock en la misma fila.
 
 **Estado:** ✅ Completada
 
@@ -428,7 +473,9 @@ Además del botón, se puede volver con la flecha de la cabecera y con el botón
 
 Desde cualquier pantalla se puede volver con el botón, con la flecha de la cabecera o con el botón «atrás» de Android. Ruta: `src/app/practica21.tsx`.
 
-**Captura:** _pendiente_ <!-- <img src="capturas/practica21.jpg" alt="Práctica 21" width="250"> -->
+**Capturas** (primera, segunda y tercera pantalla):
+
+<img src="capturas/practica21_1.jpg" alt="Práctica 21, primera pantalla" width="250"> <img src="capturas/practica21_2.jpg" alt="Práctica 21, segunda pantalla" width="250"> <img src="capturas/practica21_3.jpg" alt="Práctica 21, tercera pantalla" width="250">
 
 **Problemas encontrados:**
 
@@ -456,7 +503,9 @@ La segunda pantalla usa las mismas opciones con otro título («Protagonista») 
 
 **Comparación con los gestos de Android:** `headerBackVisible: false` solo oculta la **flecha de la cabecera**. No bloquea la navegación: desde la segunda pantalla se puede seguir volviendo con el botón «atrás» del sistema o con el gesto de deslizar desde el borde. Para impedir de verdad la vuelta harían falta otras opciones (por ejemplo, `gestureEnabled: false` y controlar el botón «atrás»), que no pide esta práctica. Ruta: `src/app/practica22.tsx`.
 
-**Captura:** _pendiente_ <!-- <img src="capturas/practica22.jpg" alt="Práctica 22" width="250"> -->
+**Captura:**
+
+<img src="capturas/practica22.jpg" alt="Práctica 22" width="250">
 
 **Problemas encontrados:** —
 
@@ -482,7 +531,7 @@ La segunda pantalla usa las mismas opciones con otro título («Protagonista») 
 
   Si el dispositivo no puede obtener la posición, el `catch` muestra el error.
 
-Se distinguen dos casos: **rechazar el permiso no es una excepción** (la promesa se resuelve con `status: 'denied'` y se comprueba con un `if`), mientras que **no poder obtener la posición sí lanza una excepción** (por eso el `try/catch` está en `doxear`). Se ha probado con la ubicación simulada del emulador (*Extended controls → Location*). Ruta: `src/app/practica29.tsx`.
+Se distinguen dos casos: **rechazar el permiso no es una excepción** (la promesa se resuelve con `status: 'denied'` y se comprueba con un `if`), mientras que **no poder obtener la posición sí lanza una excepción** (por eso el `try/catch` está en `doxear`). Se ha probado en un móvil Android físico con su ubicación real (en la captura se han tapado las coordenadas). Ruta: `src/app/practica29.tsx`.
 
 **Captura:**
 
@@ -537,7 +586,6 @@ AsyncStorage solo guarda texto, así que el array se convierte con `JSON.stringi
 | Práctica | Estado |
 | --- | --- |
 | 13. Introducir el color | ⏳ Pendiente (solo plantilla) |
-| 16. Lista de productos | ⏳ Pendiente (solo plantilla) |
 | 17. Tarjetas para calcular el IMC | ⏳ Pendiente (solo plantilla) |
 | 23 a 28 | ⏳ Pendientes |
 | 31 a 40 | ⏳ Pendientes |
